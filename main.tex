@@ -1,0 +1,597 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage[spanish]{babel}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+
+% Colores y estilo del código
+\definecolor{fondo}{rgb}{0.96,0.96,0.96}
+\definecolor{coment}{rgb}{0.1,0.5,0.1}
+\definecolor{clave}{rgb}{0.1,0.2,0.7}
+\lstset{
+  backgroundcolor=\color{fondo}, basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{coment}, keywordstyle=\color{clave}\bfseries,
+  numbers=left, numberstyle=\tiny, frame=single, breaklines=true,
+  showstringspaces=false, tabsize=4,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1
+}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhead[LO,L]{Estructura de Datos}
+\fancyhead[CO,C]{FINESI}
+\fancyhead[RO,R]{\today}
+\fancyfoot[LO,L]{}
+\fancyfoot[CO,C]{\thepage}
+\fancyfoot[RO,R]{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%%%%%%%%%%%%%
+
+% Línea para el enlace de GitHub de cada ejercicio
+\newcommand{\github}[1]{\vspace{2mm}\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{Enlace GitHub (Ejercicio #1):} \hrulefill}}\vspace{4mm}}
+
+\begin{document}
+
+\noindent \textbf{Universidad Nacional del Altiplano\\
+Facultad de Ingeniería Estadística e Informática\\
+Docente: } Fred Torres Cruz\\
+\textbf{Autor :} Diana Maribel Apaza Condori\\
+
+\vspace{5mm}
+\noindent\textbf{Trabajo Encargado - N° 001: Estructuras dinámicas de datos}\\
+
+\section*{Estructuras lineales}
+\subsection*{Ejercicio 1. Inserción al final}
+\textit{Básico · C++ · Lista enlazada}\\[2mm]
+Cada nodo guarda un número (\texttt{dato}) y la dirección del siguiente (\texttt{sig}). Para insertar al final se recorre la lista hasta el último nodo (el que tiene \texttt{sig = NULL}) y se le enlaza el nodo nuevo. Para contar, se recorre la lista sumando 1 por cada nodo.
+
+\noindent\textbf{Código (C++):}
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+
+struct Nodo {
+    int dato;
+    Nodo* sig;
+};
+
+// Agrega un nodo al final de la lista
+Nodo* insertar_final(Nodo* cab, int x) {
+    Nodo* n = new Nodo;
+    n->dato = x;
+    n->sig = NULL;
+    if (cab == NULL) return n;       // lista vacia: el nuevo es la cabeza
+    Nodo* p = cab;
+    while (p->sig != NULL) p = p->sig;  // llega al ultimo nodo
+    p->sig = n;
+    return cab;
+}
+
+// Cuenta los nodos de la lista
+int contar(Nodo* cab) {
+    int total = 0;
+    for (Nodo* p = cab; p != NULL; p = p->sig) total++;
+    return total;
+}
+
+int main() {
+    int temps[5] = {12, 9, 4, -2, -5};
+    Nodo* cab = NULL;
+    for (int i = 0; i < 5; i++) cab = insertar_final(cab, temps[i]);
+
+    for (Nodo* p = cab; p != NULL; p = p->sig) cout << p->dato << " -> ";
+    cout << "NULL" << endl;
+    cout << "Total de nodos: " << contar(cab) << endl;
+    return 0;
+}
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+12 -> 9 -> 4 -> -2 -> -5 -> NULL
+Total de nodos: 5
+\end{verbatim}
+
+\github{1}
+
+\subsection*{Ejercicio 2. Eliminación}
+\textit{Básico · Python · Lista enlazada}\\[2mm]
+Se consideran tres casos: (a) lista vacía, no hay nada que borrar; (b) $x$ está en la cabeza, la nueva cabeza es el segundo nodo; (c) $x$ está más adelante, se busca el nodo anterior y se le salta el nodo a borrar. Si $x$ no existe, la lista queda igual.
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+class Nodo:
+    def __init__(self, dato):
+        self.dato = dato
+        self.sig = None
+
+def eliminar(cab, x):
+    if cab is None:              # (a) lista vacia
+        return None
+    if cab.dato == x:            # (b) x esta en la cabeza
+        return cab.sig
+    p = cab
+    while p.sig is not None and p.sig.dato != x:
+        p = p.sig
+    if p.sig is not None:        # se encontro x: se salta ese nodo
+        p.sig = p.sig.sig
+    return cab                   # (c) si no estaba, queda igual
+
+def crear(valores):
+    cab = None
+    for v in reversed(valores):
+        n = Nodo(v)
+        n.sig = cab
+        cab = n
+    return cab
+
+def mostrar(cab):
+    texto = ""
+    while cab is not None:
+        texto += str(cab.dato) + " -> "
+        cab = cab.sig
+    print(texto + "None")
+
+lista = crear([10, 20, 30])
+lista = eliminar(lista, 20); mostrar(lista)   # 10 -> 30
+lista = eliminar(lista, 99); mostrar(lista)   # sin cambios
+lista = eliminar(lista, 10); mostrar(lista)   # elimina la cabeza
+mostrar(eliminar(None, 5))                    # lista vacia
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+10 -> 30 -> None
+10 -> 30 -> None
+30 -> None
+None
+\end{verbatim}
+
+\github{2}
+
+\subsection*{Ejercicio 3. Inversión con pila}
+\textit{Básico · Python · Pila}\\[2mm]
+La pila se construye con nodos enlazados: el \texttt{tope} apunta al último nodo apilado. Se apilan las letras de TITICACA y luego se desapilan una por una; como la pila es LIFO, salen en orden contrario. La traza muestra el contenido de la pila (el tope está a la derecha) tras cada operación.
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+class Nodo:
+    def __init__(self, dato, sig):
+        self.dato = dato
+        self.sig = sig
+
+class Pila:
+    def __init__(self):
+        self.tope = None
+    def apilar(self, x):
+        self.tope = Nodo(x, self.tope)   # el nuevo nodo pasa a ser el tope
+    def desapilar(self):
+        x = self.tope.dato
+        self.tope = self.tope.sig
+        return x
+    def esta_vacia(self):
+        return self.tope is None
+    def contenido(self):                 # tope a la derecha
+        letras, p = "", self.tope
+        while p is not None:
+            letras = p.dato + letras
+            p = p.sig
+        return letras
+
+pila = Pila()
+palabra = "TITICACA"
+for letra in palabra:
+    pila.apilar(letra)
+    print("apilar", letra, "-> pila:", pila.contenido())
+
+invertida = ""
+while not pila.esta_vacia():
+    letra = pila.desapilar()
+    invertida += letra
+    print("desapilar", letra, "-> pila:", pila.contenido() or "(vacia)")
+print("Resultado:", invertida)
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+apilar T -> pila: T
+apilar I -> pila: TI
+apilar T -> pila: TIT
+apilar I -> pila: TITI
+apilar C -> pila: TITIC
+apilar A -> pila: TITICA
+apilar C -> pila: TITICAC
+apilar A -> pila: TITICACA
+desapilar A -> pila: TITICAC
+desapilar C -> pila: TITICA
+desapilar A -> pila: TITIC
+desapilar C -> pila: TITI
+desapilar I -> pila: TIT
+desapilar T -> pila: TI
+desapilar I -> pila: T
+desapilar T -> pila: (vacia)
+Resultado: ACACITIT
+\end{verbatim}
+
+\github{3}
+
+\newpage
+\subsection*{Ejercicio 4. Notación postfija}
+\textit{Intermedio · C++ · Pila}\\[2mm]
+Se recorre la expresión: si el carácter es un dígito, se apila; si es un operador, se desapilan dos valores ($b$ y luego $a$), se calcula $a \ op \ b$ y se apila el resultado. Si al llegar un operador hay menos de dos elementos, se informa el error. Para \texttt{53+2*}: $5+3=8$ y luego $8\times 2=16$.
+
+\noindent\textbf{Código (C++):}
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Nodo {
+    int dato;
+    Nodo* sig;
+};
+
+void apilar(Nodo*& tope, int x) {
+    Nodo* n = new Nodo;
+    n->dato = x;
+    n->sig = tope;
+    tope = n;
+}
+
+int desapilar(Nodo*& tope) {
+    Nodo* n = tope;
+    int x = n->dato;
+    tope = n->sig;
+    delete n;
+    return x;
+}
+
+// Evalua la expresion postfija (devuelve false si hay error)
+bool evaluar(string expr, int& resultado) {
+    Nodo* tope = NULL;
+    int cantidad = 0;                       // elementos en la pila
+    for (int i = 0; i < expr.size(); i++) {
+        char c = expr[i];
+        if (c >= '0' && c <= '9') {
+            apilar(tope, c - '0');
+            cantidad++;
+        } else {
+            if (cantidad < 2) return false; // faltan operandos
+            int b = desapilar(tope);
+            int a = desapilar(tope);
+            cantidad--;
+            if (c == '+') apilar(tope, a + b);
+            else if (c == '-') apilar(tope, a - b);
+            else apilar(tope, a * b);
+        }
+    }
+    resultado = desapilar(tope);
+    return true;
+}
+
+int main() {
+    string pruebas[2] = {"53+2*", "5+"};
+    for (int i = 0; i < 2; i++) {
+        int r;
+        if (evaluar(pruebas[i], r)) cout << pruebas[i] << " = " << r << endl;
+        else cout << pruebas[i] << " -> Error: faltan operandos" << endl;
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+53+2* = 16
+5+ -> Error: faltan operandos
+\end{verbatim}
+
+\github{4}
+
+\subsection*{Ejercicio 5. Simulación de cola}
+\textit{Intermedio · Python · Cola}\\[2mm]
+Los usuarios entran a una cola \texttt{deque} y se atienden en orden de llegada (FIFO). El inicio de atención es el mayor entre el reloj de la ventanilla y la hora de llegada del usuario. La espera es inicio $-$ llegada.
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+from collections import deque
+
+llegadas   = [0, 1, 2, 6, 7]
+atenciones = [4, 3, 2, 5, 1]
+
+cola = deque()
+for i in range(5):
+    cola.append(i)              # cada usuario entra a la cola
+
+reloj = 0                       # minuto actual de la ventanilla
+esperas = []
+while cola:
+    u = cola.popleft()          # atiende al primero (FIFO)
+    inicio = max(reloj, llegadas[u])
+    esperas.append(inicio - llegadas[u])
+    reloj = inicio + atenciones[u]
+
+print("Esperas:", esperas)
+print("Promedio:", sum(esperas) / len(esperas), "minutos")
+print("La ventanilla termina en el minuto", reloj)
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Esperas: [0, 3, 5, 3, 7]
+Promedio: 3.6 minutos
+La ventanilla termina en el minuto 15
+\end{verbatim}
+
+\github{5}
+
+\newpage
+\subsection*{Ejercicio 6. Problema de Josefo}
+\textit{Intermedio · C++ · Lista circular}\\[2mm]
+Se crea una lista circular con los números del 1 al 7 (el último nodo apunta al primero). El puntero \texttt{p} empieza en el último nodo; en cada vuelta avanza 2 pasos y elimina el nodo siguiente (el tercero). Se repite hasta que \texttt{p->sig == p}, es decir, queda un solo nodo.
+
+\noindent\textbf{Código (C++):}
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+
+struct Nodo {
+    int dato;
+    Nodo* sig;
+};
+
+int main() {
+    int n = 7, k = 3;
+
+    // Crear la lista circular 1..7
+    Nodo* primero = new Nodo{1, NULL};
+    Nodo* p = primero;
+    for (int i = 2; i <= n; i++) {
+        p->sig = new Nodo{i, NULL};
+        p = p->sig;
+    }
+    p->sig = primero;               // el ultimo apunta al primero
+
+    // p esta en el ultimo nodo (justo antes del 1)
+    cout << "Orden de eliminacion: ";
+    while (p->sig != p) {           // mientras haya mas de un nodo
+        for (int i = 1; i < k; i++) p = p->sig;  // avanza k-1 pasos
+        Nodo* borrar = p->sig;      // el k-esimo se elimina
+        cout << borrar->dato << " ";
+        p->sig = borrar->sig;
+        delete borrar;
+    }
+    cout << endl << "Sobreviviente: " << p->dato << endl;
+    return 0;
+}
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Orden de eliminacion: 3 6 2 7 5 1
+Sobreviviente: 4
+\end{verbatim}
+
+\github{6}
+
+\section*{Estructuras no lineales}
+\subsection*{Ejercicio 7. Recorridos de un ABB}
+\textit{Intermedio · Python · ABB}\\[2mm]
+Se insertan las claves en el ABB y se aplican los tres recorridos recursivos; solo cambia el lugar donde se visita la raíz: antes (preorden), en medio (inorden) o después (postorden).\\[2mm]\textbf{Pregunta: ¿por qué el inorden de un ABB produce las claves ordenadas?}\\Porque el inorden visita primero el subárbol izquierdo, luego la raíz y al final el subárbol derecho. En un ABB todo lo del lado izquierdo es menor que la raíz y todo lo del derecho es mayor; al aplicar esta idea en cada subárbol, las claves salen de menor a mayor.
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+class Arbol:
+    def __init__(self, clave):
+        self.clave = clave
+        self.izq = None
+        self.der = None
+
+def insertar(r, x):
+    if r is None:
+        return Arbol(x)
+    if x < r.clave:
+        r.izq = insertar(r.izq, x)
+    elif x > r.clave:
+        r.der = insertar(r.der, x)
+    return r
+
+def inorden(r):      # izquierda - raiz - derecha
+    return inorden(r.izq) + [r.clave] + inorden(r.der) if r else []
+
+def preorden(r):     # raiz - izquierda - derecha
+    return [r.clave] + preorden(r.izq) + preorden(r.der) if r else []
+
+def postorden(r):    # izquierda - derecha - raiz
+    return postorden(r.izq) + postorden(r.der) + [r.clave] if r else []
+
+raiz = None
+for x in [50, 30, 70, 20, 40, 60, 80]:
+    raiz = insertar(raiz, x)
+
+print("Inorden:  ", *inorden(raiz))
+print("Preorden: ", *preorden(raiz))
+print("Postorden:", *postorden(raiz))
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Inorden:   20 30 40 50 60 70 80
+Preorden:  50 30 20 40 70 60 80
+Postorden: 20 40 30 60 80 70 50
+\end{verbatim}
+
+\github{7}
+
+\subsection*{Ejercicio 8. Altura de un ABB}
+\textit{Avanzado · C++ · ABB}\\[2mm]
+La altura de un árbol vacío es 0; en otro caso es 1 más la altura del hijo más alto. El mínimo se encuentra yendo siempre a la izquierda y el máximo yendo siempre a la derecha.\\[2mm]\textbf{Pregunta: ¿por qué el segundo árbol pasa de búsqueda $O(\log n)$ a $O(n)$?}\\Al insertar las claves ya ordenadas (20, 30, 40, \dots), cada clave es mayor que la anterior y siempre se coloca a la derecha. El árbol se convierte en una cadena (igual que una lista enlazada) de altura 7. En el primer árbol, cada comparación descarta la mitad de los nodos ($O(\log n)$); en la cadena solo se descarta un nodo por comparación, por lo que en el peor caso se revisan los $n$ nodos ($O(n)$).
+
+\noindent\textbf{Código (C++):}
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+
+struct Arbol {
+    int clave;
+    Arbol* izq;
+    Arbol* der;
+};
+
+Arbol* insertar(Arbol* r, int x) {
+    if (r == NULL) return new Arbol{x, NULL, NULL};
+    if (x < r->clave) r->izq = insertar(r->izq, x);
+    else if (x > r->clave) r->der = insertar(r->der, x);
+    return r;
+}
+
+// Nodos en el camino mas largo desde la raiz
+int altura(Arbol* r) {
+    if (r == NULL) return 0;
+    int hi = altura(r->izq), hd = altura(r->der);
+    return 1 + (hi > hd ? hi : hd);
+}
+
+int minimo(Arbol* r) {              // el menor esta siempre a la izquierda
+    while (r->izq != NULL) r = r->izq;
+    return r->clave;
+}
+
+int maximo(Arbol* r) {              // el mayor esta siempre a la derecha
+    while (r->der != NULL) r = r->der;
+    return r->clave;
+}
+
+void mostrar(int orden[], int tam) {
+    Arbol* raiz = NULL;
+    for (int i = 0; i < tam; i++) raiz = insertar(raiz, orden[i]);
+    cout << "Altura: " << altura(raiz) << ", minimo: " << minimo(raiz)
+         << ", maximo: " << maximo(raiz) << endl;
+}
+
+int main() {
+    int a[7] = {50, 30, 70, 20, 40, 60, 80};
+    int b[7] = {20, 30, 40, 50, 60, 70, 80};
+    cout << "Orden 1 -> "; mostrar(a, 7);
+    cout << "Orden 2 -> "; mostrar(b, 7);
+    return 0;
+}
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Orden 1 -> Altura: 3, minimo: 20, maximo: 80
+Orden 2 -> Altura: 7, minimo: 20, maximo: 80
+\end{verbatim}
+
+\github{8}
+
+\newpage
+\subsection*{Ejercicio 9. Ruta mínima}
+\textit{Avanzado · Python · Grafo}\\[2mm]
+Se hace un BFS desde el origen. El diccionario \texttt{padre} guarda, para cada vértice, desde cuál se llegó a él. Al terminar, se parte del destino y se retrocede con \texttt{padre} hasta el origen, formando la ruta en orden inverso (por eso se inserta cada vértice al inicio).
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+from collections import deque
+
+grafo = {"Puno": ["Juliaca", "Ilave"],
+         "Juliaca": ["Puno", "Lampa", "Azángaro", "Ayaviri"],
+         "Ilave": ["Puno", "Juli"],
+         "Lampa": ["Juliaca"], "Juli": ["Ilave"],
+         "Azángaro": ["Juliaca"], "Ayaviri": ["Juliaca"]}
+
+def ruta(g, origen, destino):
+    padre = {origen: None}          # de que vertice se llego a cada uno
+    cola = deque([origen])
+    while cola:
+        u = cola.popleft()
+        for v in g[u]:
+            if v not in padre:
+                padre[v] = u
+                cola.append(v)
+    camino = []                     # se reconstruye desde el destino
+    v = destino
+    while v is not None:
+        camino.insert(0, v)
+        v = padre[v]
+    return camino
+
+c = ruta(grafo, "Juli", "Ayaviri")
+print(" -> ".join(c), "(" + str(len(c) - 1) + " tramos)")
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Juli -> Ilave -> Puno -> Juliaca -> Ayaviri (4 tramos)
+\end{verbatim}
+
+\github{9}
+
+\subsection*{Ejercicio 10. Orden topológico}
+\textit{Avanzado · Python · Grafo + Cola}\\[2mm]
+Algoritmo de Kahn: (1) se calcula el grado de entrada de cada curso (cuántos prerrequisitos tiene); (2) los cursos con grado 0 entran a la cola; (3) al sacar un curso, se agrega al orden y se resta 1 al grado de sus sucesores; los que llegan a 0 entran a la cola. Si al final el orden tiene menos cursos que el plan, quedó un ciclo.
+
+\noindent\textbf{Código (Python):}
+\begin{lstlisting}[language=Python]
+from collections import deque
+
+cursos = ["Fundamentos de Programación", "Matemática Discreta",
+          "Estructura de Datos", "Teoría de Grafos",
+          "Análisis de Algoritmos", "Base de Datos"]
+
+aristas = [("Fundamentos de Programación", "Estructura de Datos"),
+           ("Matemática Discreta", "Estructura de Datos"),
+           ("Matemática Discreta", "Teoría de Grafos"),
+           ("Estructura de Datos", "Análisis de Algoritmos"),
+           ("Estructura de Datos", "Base de Datos"),
+           ("Teoría de Grafos", "Análisis de Algoritmos")]
+
+def kahn(cursos, aristas):
+    sucesores = {c: [] for c in cursos}
+    grado = {c: 0 for c in cursos}          # grado de entrada
+    for a, b in aristas:
+        sucesores[a].append(b)
+        grado[b] += 1
+    cola = deque(c for c in cursos if grado[c] == 0)
+    orden = []
+    while cola:
+        u = cola.popleft()
+        orden.append(u)
+        for v in sucesores[u]:              # descuenta a los sucesores
+            grado[v] -= 1
+            if grado[v] == 0:
+                cola.append(v)
+    if len(orden) < len(cursos):            # sobraron cursos: hay ciclo
+        return None
+    return orden
+
+orden = kahn(cursos, aristas)
+print("Orden válido:", ", ".join(orden))
+
+aristas.append(("Análisis de Algoritmos", "Fundamentos de Programación"))
+if kahn(cursos, aristas) is None:
+    print("El plan contiene un ciclo")
+\end{lstlisting}
+
+\noindent\textbf{Salida:}
+\begin{verbatim}
+Orden válido: Fundamentos de Programación, Matemática Discreta, Estructura de
+Datos, Teoría de Grafos, Base de Datos, Análisis de Algoritmos
+El plan contiene un ciclo
+\end{verbatim}
+
+\github{10}
+
+\end{document}
